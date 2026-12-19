@@ -1,3 +1,5 @@
 __pycache__/
 *.log
 temporal_validation_results.json*
+# human validation data exports (never commit)
+validation_results*.csv

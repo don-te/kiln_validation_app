@@ -19,7 +19,7 @@ DEFAULT_CSV = Path(__file__).resolve().parent / "validation_results.csv"
 
 # Target JSON paths
 TARGET_PATHS = [
-    Path("/home/thejastg/validation_app/temporal_validation_results.json"),
+    Path("/home/thejastg/validation_app/main_validation_app/temporal_validation_results.json"),
 ]
 
 def parse_bool(val):

@@ -139,7 +139,7 @@ if st.session_state.get("dark_mode", False):
 PROJECT_ROOT = Path("/home/rishabh.mondal/Brick-Kilns-project/ijcai_2025_kilns/temporal-analysis")
 IMAGE_PATH = PROJECT_ROOT / "new_downloaded_all_year_data"
 PREDICTION_FILE = PROJECT_ROOT / "model_prediction_csv" / "gemini-3m-pro_kiln_sentinelklindb_and_beyond_with_bbox_from_csv_clean.csv"
-OUTPUT_PATH = Path("/home/thejastg/validation_app/temporal_validation_results.json")
+OUTPUT_PATH = Path("/home/thejastg/validation_app/main_validation_app/temporal_validation_results.json")
 
 YEAR_FOLDERS = {
     2014: "all_kilns_2014-03-26_zoom17_buffer25", 2015: "all_kilns_2015-03-18_zoom17_buffer25",
