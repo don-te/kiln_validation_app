@@ -401,12 +401,8 @@ def render_world_view(df, validated):
         with q2:
             st.markdown("<div style='height:1.75rem'></div>", unsafe_allow_html=True)
             if st.button("Start Validating Region ➜", type="primary", width="stretch"):
-                st.session_state.region = jump_region
                 st.session_state.active_region = None
-                st.session_state.queue_filter = "⚡ Only Unvalidated"
-                st.session_state.app_mode = "✍️ Validate"
-                st.session_state.idx = 0
-                st.rerun()
+                _nav_jump(region=jump_region, queue_filter="⚡ Only Unvalidated", app_mode="✍️ Validate")
 
 @st.cache_resource(show_spinner=False)
 def _country_outlines():
@@ -733,6 +729,17 @@ df = st.session_state.df
 results = load_results()
 validated = results.get('validated', {})
 
+def _nav_jump(**state):
+    """Change widget-backed state (app_mode, region, queue_filter) from a button.
+    Streamlit forbids setting a widget's key after the widget is created in the same run,
+    so the values are queued and applied at the top of the next run, before any widget exists."""
+    st.session_state._nav_next = state
+    st.session_state.idx = 0
+    st.rerun()
+
+for _k, _v in st.session_state.pop('_nav_next', {}).items():
+    st.session_state[_k] = _v
+
 # =============================================================================
 # VIEW MODE (Sidebar: Validate vs World View)
 # =============================================================================
@@ -869,26 +876,18 @@ if not locs:
         with col_a:
             if region_doubt_count > 0:
                 if st.button(f"Review {region_doubt_count} Doubtful Kilns ⚠", width="stretch"):
-                    st.session_state.queue_filter = "⚠ Needs Review"
-                    st.session_state.idx = 0
-                    st.rerun()
+                    _nav_jump(queue_filter="⚠ Needs Review")
         with col_b:
             if st.button("View Validated Kilns ✓", width="stretch"):
-                st.session_state.queue_filter = "✅ Validated"
-                st.session_state.idx = 0
-                st.rerun()
+                _nav_jump(queue_filter="✅ Validated")
     elif queue_filter == "⚠ Needs Review":
         st.info(f"✨ No kilns currently flagged for review in **{region}**.")
         if st.button("Switch to Unvalidated Queue", width="stretch"):
-            st.session_state.queue_filter = "⚡ Only Unvalidated"
-            st.session_state.idx = 0
-            st.rerun()
+            _nav_jump(queue_filter="⚡ Only Unvalidated")
     elif queue_filter == "✅ Validated":
         st.info(f"⚪ No kilns validated yet in **{region}**.")
         if st.button("Start Validating", width="stretch"):
-            st.session_state.queue_filter = "⚡ Only Unvalidated"
-            st.session_state.idx = 0
-            st.rerun()
+            _nav_jump(queue_filter="⚡ Only Unvalidated")
     st.stop()
 
 # After a submit, jump to the intended location by name (the list may have shifted)
