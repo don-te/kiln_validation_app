@@ -740,12 +740,23 @@ with st.sidebar:
     st.markdown(f"**👤 Validator:** `{st.session_state.validator}`")
     app_mode = st.radio(
         "Navigation Mode",
-        ["✍️ Validate", "🗺️ World View"],
+        ["✍️ Validate", "🗺️ World View", "🇧🇩 Bangladesh Review"],
         key="app_mode",
         horizontal=True,
         label_visibility="collapsed"
     )
     st.markdown("---")
+
+if app_mode == "🇧🇩 Bangladesh Review":
+    # Separate module: same Validate flow, Bangladesh only, own results file (bangladesh_review_results.json)
+    from bangladesh_review import render_bangladesh_review
+    render_bangladesh_review(dict(
+        df=df, all_locations=st.session_state.all_locations, main_results=validated,
+        YEARS=YEARS, TYPES=TYPES, REVIEW_WINDOW=REVIEW_WINDOW, PENDING_QUEUES=PENDING_QUEUES,
+        REGION_DIR=REGION_DIR, filter_by_region=filter_by_region, find_images=find_images,
+        load_image_bytes=load_image_bytes, get_default_year=get_default_year,
+        get_default_type=get_default_type, fmt_year=fmt_year, build_status_report=build_status_report))
+    st.stop()
 
 if app_mode == "🗺️ World View":
     render_world_view(df, validated)

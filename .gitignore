@@ -3,3 +3,5 @@ __pycache__/
 temporal_validation_results.json*
 # human validation data exports (never commit)
 validation_results*.csv
+# Bangladesh Review results (human validation data, never commit)
+bangladesh_review_results.json*

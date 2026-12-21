@@ -55,6 +55,9 @@ Two ways to save:
 validation_app/
 ├── main_validation_app/         ← this repository (the live app)
 │   ├── app.py                   Streamlit app (UI, queues, world view, status report, saving)
+│   ├── bangladesh_review.py     🇧🇩 Bangladesh Review section (separate module, own results file)
+│   ├── bd_world_view.py         🗺️ Bangladesh World View map inside Bangladesh Review
+│   ├── bd_world_view/           map page template + Leaflet (inlined into the map page)
 │   ├── restore_from_csv.py      Merge a downloaded validation_results.csv back into the results JSON
 │   ├── requirements.txt         Python dependencies
 │   ├── start.sh / stop.sh / restart.sh / status.sh   systemd service helpers
@@ -62,6 +65,7 @@ validation_app/
 │   ├── README.md                this file
 │   ├── temporal_validation_results.json   RESULTS (git-ignored; see below)
 │   ├── temporal_validation_results.json.bak_*   automatic backups (git-ignored)
+│   ├── bangladesh_review_results.json   Bangladesh Review RESULTS (git-ignored)
 │   ├── validation_results*.csv  CSV exports of the results (git-ignored)
 │   └── app_run.log              service log (git-ignored)
 ├── kiln_policy_demo/            separate project (not in this repo)
@@ -181,6 +185,8 @@ Change `PROJECT_ROOT` and `OUTPUT_PATH` at the top of `app.py` if the data lives
    - **✍️ Validate**: work through locations one at a time.
    - **🗺️ World View**: a map of all candidate locations coloured by status, progress per country and region,
      a "Start Validating Region ➜" button, and a status report that can be downloaded (PNG / PDF).
+   - **🇧🇩 Bangladesh Review**: the same validation flow for Bangladesh kilns only. See
+     [Bangladesh Review](#bangladesh-review) below.
 3. **Choose a region** (📍 Validation Region). Only locations inside the selected boundary are listed.
 4. **Choose a queue** (🎯 Queue Filter):
    - **⚡ Only Unvalidated**: locations nobody has saved yet.
@@ -197,6 +203,28 @@ Change `PROJECT_ROOT` and `OUTPUT_PATH` at the top of `app.py` if the data lives
    **Unvalidated ⏭** (next unvalidated), **Review ⚠** (first doubtful item).
 7. Sidebar extras: progress statistics, **🔄 Refresh stats**, **📥 Download CSV**, **Restore backup**,
    **🌙 Dark background**, **Logout**.
+
+### Bangladesh Review
+
+A copy of the **✍️ Validate** flow, scoped to Bangladesh, in its own module (`bangladesh_review.py`).
+
+- **Kilns:** every prediction-file location inside `bangladesh.geojson` (6,903 at launch). Kilns added to the
+  prediction file later appear automatically as unvalidated, as long as their yearly images exist in the usual
+  image folders.
+- **Division filter** (📍 Division) replaces the region selector: All Bangladesh or one of the 8 divisions.
+- **Separate results file:** `bangladesh_review_results.json`. On first open it is created as a copy of the
+  existing Bangladesh entries from `temporal_validation_results.json`, so all earlier validations show as done.
+  After that the two files are independent: this section never writes to the main results file, and Validate
+  never writes to this one. Same entry schema, same file locking.
+- Unvalidated kilns behave exactly like Validate (pre-filled from the model prediction, model note shown).
+- The sidebar CSV download is `bangladesh_review_results.csv`. *Restore from CSV* here restores only
+  `bangladesh_review_results.json`.
+- Set the environment variable `BD_REVIEW_RESULTS` to point the section at another file (e.g. for testing).
+- **🗺️ World View** (toggle at the top of the section's sidebar): a lifecycle map of Bangladesh kilns with a
+  year slider (2014–2026, ▶ Play), a division dropdown, the March Esri Wayback image for each year, and kiln
+  boxes coloured by type for that year (FCBK red, CFCBK amber, Zigzag teal, demolished grey dashed). Clicking
+  a kiln shows its history, who validated it, and its Kiln ID (`lat_lon`). The map is built live from
+  `bangladesh_review_results.json` and rebuilt whenever that file changes. Only the satellite tiles need internet.
 
 ---
 

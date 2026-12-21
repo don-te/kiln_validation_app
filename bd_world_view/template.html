@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangladesh kiln lifecycle map</title>
+<style>
+/*__LEAFLET_CSS__*/
+</style>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #151b23; --line: #2a333e; --ink: #e8edf2; --ink2: #a3afbd; --ink3: #6f7c8b;
+    --accent: #5eb8ff;
+    --fcbk: #e0322a; --cfcbk: #f59e0b; --zigzag: #14b8a6; --other: #a78bfa; --demol: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  #app { display: flex; height: 100vh; }
+  #panel { width: 340px; flex: none; background: var(--panel); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2a333e transparent; }
+  #map { flex: 1; background: #111; }
+  .sec { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 19px; margin: 4px 0 2px; font-weight: 650; }
+  .sub { color: var(--ink2); font-size: 12.5px; }
+  label.ctl { display: block; font-size: 11px; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  select { width: 100%; background: #0f1419; color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 10px; font-size: 14px; }
+  .yearrow { display: flex; align-items: center; gap: 10px; }
+  #yearBig { font-size: 44px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .btns { margin-left: auto; display: flex; gap: 6px; }
+  button { background: #0f1419; color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
+    height: 34px; min-width: 34px; padding: 0 10px; cursor: pointer; font-size: 14px; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #04121f; border-color: var(--accent); font-weight: 650; }
+  input[type=range] { width: 100%; margin: 12px 0 2px; accent-color: var(--accent); }
+  .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+  .imgnote { font-size: 11.5px; color: var(--ink3); margin-top: 6px; }
+  .headline { display: flex; gap: 18px; }
+  .headline .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .headline .l { font-size: 11.5px; color: var(--ink2); }
+  table.legend { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  table.legend td { padding: 5px 0; }
+  table.legend td.n { text-align: right; color: var(--ink); }
+  table.legend td.p { text-align: right; color: var(--ink3); width: 52px; font-size: 12px; }
+  table.legend tr { cursor: pointer; }
+  table.legend tr.off td { opacity: .35; }
+  .sw { display: inline-block; width: 14px; height: 10px; border: 2px solid; border-radius: 2px; vertical-align: -1px; margin-right: 8px; }
+  .sw.demol { border-style: dashed; }
+  .hint { font-size: 11.5px; color: var(--ink3); margin-top: 6px; }
+  #chart { width: 100%; display: block; margin-top: 6px; }
+  #chart .bar { cursor: pointer; }
+  .foot { font-size: 11.5px; color: var(--ink3); line-height: 1.5; }
+  .foot b { color: var(--ink2); font-weight: 600; }
+  .tip { position: fixed; pointer-events: none; background: #0b0f14; border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 10px; font-size: 12px; color: var(--ink); display: none; z-index: 2000; font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+  .tip .r { display: flex; justify-content: space-between; gap: 14px; }
+  .badge { position: absolute; right: 12px; top: 12px; z-index: 900; background: rgba(15,20,25,.82); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12px; pointer-events: none; }
+  .badge b { font-size: 15px; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #151b23; color: var(--ink); }
+  .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.45; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--ink2); }
+  .pop h3 { margin: 0 0 6px; font-size: 14px; }
+  .pop .k { color: var(--ink3); }
+  .pop .src { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink2); }
+  .pop a { color: var(--accent); }
+  .leaflet-control-attribution { background: rgba(15,20,25,.75) !important; color: var(--ink3) !important; }
+  .leaflet-control-attribution a { color: var(--ink2) !important; }
+  .kiln-canvas { pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div class="sec">
+      <div class="eyebrow">🇧🇩 Bangladesh Review · world view</div>
+      <h1>Bangladesh kiln lifecycle map</h1>
+      <div class="sub">Each box is one kiln, detected and tracked in yearly satellite imagery and coloured by its technology in the selected year.</div>
+    </div>
+    <div class="sec">
+      <label class="ctl" for="region">Division</label>
+      <select id="region"></select>
+    </div>
+    <div class="sec">
+      <label class="ctl" for="year">Year</label>
+      <div class="yearrow">
+        <div id="yearBig">2014</div>
+        <div class="btns">
+          <button id="prev" title="Previous year (←)" aria-label="Previous year">‹</button>
+          <button id="play" class="primary" title="Play / pause (space)">▶ Play</button>
+          <button id="next" title="Next year (→)" aria-label="Next year">›</button>
+        </div>
+      </div>
+      <input id="year" type="range" min="2014" max="2026" step="1" value="2014">
+      <div class="ticks" id="ticks"></div>
+      <div class="imgnote" id="imgnote"></div>
+    </div>
+    <div class="sec">
+      <div class="headline">
+        <div><div class="v" id="hActive">0</div><div class="l">active kilns</div></div>
+        <div><div class="v" id="hZig">0%</div><div class="l">Zigzag share of active</div></div>
+      </div>
+      <table class="legend" id="legend"></table>
+      <div class="hint">Click a row to show or hide that type. Click a box on the map for its history.</div>
+    </div>
+    <div class="sec">
+      <label class="ctl">Active kilns by technology, 2014–2026</label>
+      <svg id="chart" height="150" role="img" aria-label="Stacked bars of active kilns by technology per year"></svg>
+    </div>
+    <div class="sec foot" id="foot"></div>
+  </aside>
+  <div id="map" style="position:relative"><div class="badge" id="badge"></div></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+/*__LEAFLET_JS__*/
+</script>
+<script>
+/*__DATA__*/
+</script>
+<script>
+(function () {
+  "use strict";
+  for (const r of Object.values(DATA.regions)) { r.kilns = r.idx.map(i => DATA.kilns[i]); }
+  const TYPES = DATA.types;                    // ["FCBK","CFCBK","Zigzag","Other"]
+  const CATS = TYPES.concat(["Demolished"]);   // display categories
+  const COLORS = { FCBK: "#e0322a", CFCBK: "#f59e0b", Zigzag: "#14b8a6", Other: "#a78bfa", Demolished: "#cbd5e1" };
+  const LABELS = { FCBK: "FCBK (fixed chimney)", CFCBK: "CFCBK (circular FCBK)", Zigzag: "Zigzag (cleaner)",
+                   Other: "Other kiln type", Demolished: "Demolished / closed" };
+  const YEARS = DATA.years, Y0 = YEARS[0], Y1 = YEARS[YEARS.length - 1];
+  // kiln record: [lat, lon, s, w, n, e, appearYear, typeCode, transYear, demoYear, src(1=validated), review, conf(0=high)]
+  const state = { region: null, year: Y0, visible: { FCBK: true, CFCBK: true, Zigzag: true, Other: true, Demolished: true }, playing: null };
+
+  function catAt(k, Y) {
+    if (Y < k[6]) return null;
+    if (k[9] && Y >= k[9]) return "Demolished";
+    if (k[8] && Y >= k[8]) return "Zigzag";
+    return TYPES[k[7]];
+  }
+  function countsAt(kilns, Y) {
+    const c = { FCBK: 0, CFCBK: 0, Zigzag: 0, Other: 0, Demolished: 0 };
+    for (const k of kilns) { const t = catAt(k, Y); if (t) c[t]++; }
+    return c;
+  }
+  const fmt = n => n.toLocaleString("en-IN");
+
+  // ---------------- map ----------------
+  const map = L.map("map", { fadeAnimation: false, zoomControl: true, minZoom: 5, maxZoom: 19, worldCopyJump: false, attributionControl: true });
+  map.attributionControl.setPrefix(false);
+  function waybackLayer(Y) {
+    const w = DATA.wayback[String(Y)];
+    return L.tileLayer(
+      "https://wayback.maptiles.arcgis.com/arcgis/rest/services/world_imagery/wmts/1.0.0/default028mm/mapserver/tile/" + w.id + "/{z}/{y}/{x}",
+      { maxZoom: 19, maxNativeZoom: 18, attribution: "Imagery: Esri World Imagery Wayback (" + w.date + "), Maxar/Earthstar" });
+  }
+  let baseLayer = null, pendingBase = null;
+  function setBase(Y) {
+    const next = waybackLayer(Y);
+    next.addTo(map);
+    next.bringToBack();
+    if (pendingBase && pendingBase !== next) { map.removeLayer(pendingBase); }
+    pendingBase = next;
+    const old = baseLayer;
+    const swap = () => { if (old && map.hasLayer(old)) map.removeLayer(old); baseLayer = next; if (pendingBase === next) pendingBase = null; };
+    next.once("load", swap);
+    setTimeout(swap, 2500); // do not keep the old year visible forever on a slow network
+  }
+
+  // Region outline
+  let outline = null;
+
+  // Custom canvas layer: draws all kilns fast; boxes when zoomed in, dots when zoomed out.
+  const KilnLayer = L.Layer.extend({
+    onAdd(m) {
+      this._c = L.DomUtil.create("canvas", "kiln-canvas leaflet-zoom-hide");
+      m.getPanes().overlayPane.appendChild(this._c);
+      m.on("moveend zoomend resize viewreset", this._reset, this);
+      this._reset();
+    },
+    onRemove(m) { L.DomUtil.remove(this._c); m.off("moveend zoomend resize viewreset", this._reset, this); },
+    _reset() {
+      const m = this._map, size = m.getSize(), pad = 0.5;
+      const w = Math.round(size.x * (1 + 2 * pad)), h = Math.round(size.y * (1 + 2 * pad));
+      const dpr = window.devicePixelRatio || 1;
+      this._off = L.point(-size.x * pad, -size.y * pad);
+      const c = this._c;
+      c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
+      L.DomUtil.setPosition(c, m.containerPointToLayerPoint(this._off));
+      this._dpr = dpr; this._w = w; this._h = h;
+      this.redraw();
+    },
+    redraw() {
+      if (!this._map || !state.region) return;
+      const m = this._map, ctx = this._c.getContext("2d"), off = this._off;
+      ctx.setTransform(this._dpr, 0, 0, this._dpr, 0, 0);
+      ctx.clearRect(0, 0, this._w, this._h);
+      const kilns = DATA.regions[state.region].kilns, Y = state.year;
+      const b = m.getBounds().pad(0.5);
+      const zoom = m.getZoom();
+      const lw = zoom >= 15 ? 2.5 : zoom >= 13 ? 2 : 1.5;
+      const groups = { Demolished: [], Other: [], FCBK: [], CFCBK: [], Zigzag: [] };
+      for (const k of kilns) {
+        if (k[0] < b.getSouth() || k[0] > b.getNorth() || k[1] < b.getWest() || k[1] > b.getEast()) continue;
+        const t = catAt(k, Y);
+        if (!t || !state.visible[t]) continue;
+        groups[t].push(k);
+      }
+      for (const t of ["Demolished", "Other", "FCBK", "CFCBK", "Zigzag"]) {
+        const col = COLORS[t];
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+        ctx.setLineDash(t === "Demolished" ? [5, 4] : []);
+        for (const k of groups[t]) {
+          const p1 = m.latLngToContainerPoint([k[4], k[3]]), p2 = m.latLngToContainerPoint([k[2], k[5]]);
+          const x = p1.x - off.x, y = p1.y - off.y, w = p2.x - p1.x, h = p2.y - p1.y;
+          if (w < 7 || h < 7) {
+            // too small for a readable box: draw a dot at the kiln centre
+            const r = zoom <= 8 ? 1.6 : zoom <= 10 ? 2.4 : 3.2;
+            ctx.globalAlpha = t === "Demolished" ? 0.6 : 0.95;
+            ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, r, 0, 6.2832); ctx.fill();
+          } else {
+            ctx.globalAlpha = t === "Demolished" ? 0.05 : 0.16; ctx.fillRect(x, y, w, h);
+            ctx.globalAlpha = 1; ctx.strokeRect(x, y, w, h);
+          }
+        }
+      }
+      ctx.globalAlpha = 1; ctx.setLineDash([]);
+    }
+  });
+  const kilnLayer = new KilnLayer().addTo(map);
+
+  // Hit-testing for click popups and pointer cursor
+  function kilnAt(containerPt) {
+    const kilns = DATA.regions[state.region].kilns, Y = state.year;
+    let best = null, bestA = Infinity;
+    const b = map.getBounds();
+    for (const k of kilns) {
+      if (!b.contains([k[0], k[1]])) continue;
+      const t = catAt(k, Y);
+      if (!t || !state.visible[t]) continue;
+      const p1 = map.latLngToContainerPoint([k[4], k[3]]), p2 = map.latLngToContainerPoint([k[2], k[5]]);
+      const cx = (p1.x + p2.x) / 2, cy = (p1.y + p2.y) / 2;
+      const hw = Math.max((p2.x - p1.x) / 2, 7), hh = Math.max((p2.y - p1.y) / 2, 7);
+      if (Math.abs(containerPt.x - cx) <= hw && Math.abs(containerPt.y - cy) <= hh) {
+        const a = hw * hh; if (a < bestA) { bestA = a; best = k; }
+      }
+    }
+    return best;
+  }
+  function historyText(k) {
+    const t0 = TYPES[k[7]];
+    const first = k[6] <= Y0 ? "already present in " + Y0 + " (first image)" : "first seen " + k[6];
+    const parts = ["<span class='k'>Built:</span> " + first];
+    let path = t0;
+    if (k[8]) path += " → Zigzag (" + k[8] + ")";
+    if (k[9]) path += " → demolished/closed (" + k[9] + ")";
+    parts.push("<span class='k'>History:</span> " + path);
+    return parts.join("<br>");
+  }
+  function popupHtml(k) {
+    const t = catAt(k, state.year);
+    const src = k[10]
+      ? "<b>Validated</b> by " + (DATA.validators[k[13]] || "?") + (k[11] ? " · <i>flagged ⚠ Needs review</i>" : "")
+      : "<b>Not validated yet</b>: model prediction (VLM, " + (k[12] ? "medium" : "high") + " confidence).";
+    return "<div class='pop'><h3><span class='sw" + (t === "Demolished" ? " demol" : "") + "' style='border-color:" + COLORS[t] +
+      "'></span>" + LABELS[t] + " in " + state.year + "</h3>" + historyText(k) +
+      "<br><span class='k'>Location:</span> " + k[0].toFixed(5) + ", " + k[1].toFixed(5) +
+      " · <a href='https://www.google.com/maps/@" + k[0] + "," + k[1] + ",500m/data=!3m1!1e3' target='_blank' rel='noopener'>open map</a>" +
+      "<div class='src'>" + src + "<br><span class='k'>Kiln ID:</span> <code>" + k[0].toFixed(6) + "_" + k[1].toFixed(6) + "</code></div></div>";
+  }
+  let popupKiln = null;
+  map.on("click", e => {
+    const k = kilnAt(e.containerPoint);
+    if (!k) return;
+    popupKiln = k;
+    L.popup({ maxWidth: 320 }).setLatLng([k[4], k[1]]).setContent(popupHtml(k)).openOn(map);
+  });
+  map.on("popupclose", () => { popupKiln = null; });
+  let hoverRaf = 0;
+  map.on("mousemove", e => {
+    if (hoverRaf) return;
+    hoverRaf = requestAnimationFrame(() => {
+      hoverRaf = 0;
+      map.getContainer().style.cursor = kilnAt(e.containerPoint) ? "pointer" : "";
+    });
+  });
+
+  // ---------------- panel ----------------
+  const $ = id => document.getElementById(id);
+  const regionSel = $("region"), yearIn = $("year");
+  for (const [rid, r] of Object.entries(DATA.regions)) {
+    const o = document.createElement("option"); o.value = rid; o.textContent = r.label; regionSel.appendChild(o);
+  }
+  $("ticks").innerHTML = YEARS.map(y => "<span>" + (y % 2 === 0 ? "’" + String(y).slice(2) : "") + "</span>").join("");
+
+  function renderLegend(c) {
+    const active = TYPES.reduce((s, t) => s + c[t], 0);
+    $("legend").innerHTML = CATS.map(t => {
+      const pct = t === "Demolished" ? "" : (active ? Math.round(100 * c[t] / active) + "%" : "–");
+      return "<tr data-t='" + t + "' class='" + (state.visible[t] ? "" : "off") + "'><td><span class='sw" + (t === "Demolished" ? " demol" : "") +
+        "' style='border-color:" + COLORS[t] + ";background:" + COLORS[t] + "33'></span>" + LABELS[t] + "</td><td class='n'>" + fmt(c[t]) +
+        "</td><td class='p'>" + pct + "</td></tr>";
+    }).join("");
+    $("hActive").textContent = fmt(active);
+    $("hZig").textContent = active ? (100 * c.Zigzag / active).toFixed(1) + "%" : "–";
+  }
+  $("legend").addEventListener("click", e => {
+    const tr = e.target.closest("tr"); if (!tr) return;
+    const t = tr.dataset.t; state.visible[t] = !state.visible[t];
+    update(false);
+  });
+
+  // Stacked bar chart of active kilns per year
+  let yearCounts = {};
+  function renderChart() {
+    const svg = $("chart"), W = svg.clientWidth || 300, H = 150, padB = 18, padT = 16;
+    const stack = ["FCBK", "CFCBK", "Other", "Zigzag"];
+    const totals = YEARS.map(y => stack.reduce((s, t) => s + yearCounts[y][t], 0));
+    const max = Math.max(1, ...totals);
+    const n = YEARS.length, gap = 4, bw = (W - gap * (n - 1)) / n;
+    let out = "";
+    YEARS.forEach((y, i) => {
+      const x = i * (bw + gap);
+      let yTop = H - padB;
+      const sel = y === state.year;
+      stack.forEach(t => {
+        const v = yearCounts[y][t]; if (!v) return;
+        const h = (H - padB - padT) * v / max;
+        const hh = Math.max(h - 1, 0.5);
+        out += "<rect x='" + x.toFixed(1) + "' y='" + (yTop - h).toFixed(1) + "' width='" + bw.toFixed(1) + "' height='" + hh.toFixed(1) +
+          "' fill='" + COLORS[t] + "' opacity='" + (sel ? 1 : 0.45) + "'/>";
+        yTop -= h;
+      });
+      out += "<rect class='bar' data-y='" + y + "' x='" + (x - gap / 2).toFixed(1) + "' y='0' width='" + (bw + gap).toFixed(1) + "' height='" + H + "' fill='transparent'/>";
+      if (y % 2 === 0 || sel) out += "<text x='" + (x + bw / 2).toFixed(1) + "' y='" + (H - 4) + "' text-anchor='middle' font-size='10' fill='" + (sel ? "#e8edf2" : "#6f7c8b") +
+        "' font-weight='" + (sel ? 700 : 400) + "'>’" + String(y).slice(2) + "</text>";
+      const anc = i === 0 ? "start" : i === n - 1 ? "end" : "middle", ax = i === 0 ? x : i === n - 1 ? x + bw : x + bw / 2;
+      if (sel) out += "<text x='" + ax.toFixed(1) + "' y='" + (yTop - 4).toFixed(1) + "' text-anchor='" + anc + "' font-size='10.5' fill='#e8edf2' font-weight='600'>" + fmt(totals[i]) + "</text>";
+    });
+    out += "<line x1='0' x2='" + W + "' y1='" + (H - padB) + "' y2='" + (H - padB) + "' stroke='#2a333e'/>";
+    svg.innerHTML = out;
+  }
+  const tip = $("tip");
+  $("chart").addEventListener("mousemove", e => {
+    const r = e.target.closest(".bar");
+    if (!r) { tip.style.display = "none"; return; }
+    const y = +r.dataset.y, c = yearCounts[y];
+    const act = TYPES.reduce((s, t) => s + c[t], 0);
+    tip.innerHTML = "<b>" + y + "</b> · " + fmt(act) + " active<br>" + ["Zigzag", "FCBK", "CFCBK", "Other"].filter(t => c[t]).map(t =>
+      "<div class='r'><span><span class='sw' style='border-color:" + COLORS[t] + ";background:" + COLORS[t] + "'></span>" + t + "</span><span>" + fmt(c[t]) + "</span></div>").join("") +
+      (c.Demolished ? "<div class='r'><span>Demolished (cum.)</span><span>" + fmt(c.Demolished) + "</span></div>" : "");
+    tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 200) + "px"; tip.style.top = (e.clientY + 14) + "px";
+  });
+  $("chart").addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  $("chart").addEventListener("click", e => { const r = e.target.closest(".bar"); if (r) setYear(+r.dataset.y); });
+
+  function renderFoot() {
+    const r = DATA.regions[state.region], n = r.kilns.length, v = r.kilns.filter(k => k[10]).length;
+    $("foot").innerHTML =
+      "<b>Live from the Bangladesh Review results</b> (" + DATA.source + ", read " + DATA.built + ").<br>" +
+      "Validated: <b>" + fmt(v) + " of " + fmt(n) + "</b> kilns in " + r.label + ". Kilns not validated yet use the model prediction; " +
+      "each popup says which.<br>" +
+      "Boxes: kiln footprints from the hand-validated kiln database. Imagery: Esri World Imagery Wayback, March release of each year, " +
+      "the same imagery shown in the review grid. Box positions are fixed; only the type changes by year.";
+  }
+
+  function update(full) {
+    const r = DATA.regions[state.region];
+    const c = yearCounts[state.year];
+    $("yearBig").textContent = state.year;
+    yearIn.value = state.year;
+    const w = DATA.wayback[String(state.year)];
+    $("imgnote").textContent = "Satellite image: Esri Wayback, " + w.date;
+    $("badge").innerHTML = "<b>" + state.year + "</b> · " + r.label + " · " + fmt(TYPES.reduce((s, t) => s + c[t], 0)) + " active kilns";
+    renderLegend(c);
+    renderChart();
+    kilnLayer.redraw();
+    if (popupKiln) {
+      const t = catAt(popupKiln, state.year);
+      if (t && state.visible[t]) map.getContainer().querySelector(".leaflet-popup-content").innerHTML = popupHtml(popupKiln);
+      else map.closePopup();
+    }
+  }
+  function setYear(Y) {
+    Y = Math.max(Y0, Math.min(Y1, Y));
+    if (Y === state.year) return;
+    state.year = Y;
+    setBase(Y);
+    update(false);
+  }
+  function setRegion(rid) {
+    state.region = rid;
+    const r = DATA.regions[rid];
+    yearCounts = {};
+    for (const y of YEARS) yearCounts[y] = countsAt(r.kilns, y);
+    if (outline) map.removeLayer(outline);
+    outline = L.geoJSON(r.outline, { interactive: false, style: { color: "#ffffff", weight: 1.5, opacity: 0.8, dashArray: "6 5", fill: false } }).addTo(map);
+    map.closePopup();
+    map.fitBounds(r.bounds, { padding: [10, 10] });
+    renderFoot();
+    update(true);
+  }
+
+  regionSel.addEventListener("change", () => setRegion(regionSel.value));
+  yearIn.addEventListener("input", () => setYear(+yearIn.value));
+  $("prev").addEventListener("click", () => setYear(state.year - 1));
+  $("next").addEventListener("click", () => setYear(state.year + 1));
+  function stopPlay() { clearInterval(state.playing); state.playing = null; $("play").textContent = "▶ Play"; }
+  function togglePlay() {
+    if (state.playing) return stopPlay();
+    if (state.year >= Y1) setYear(Y0);
+    $("play").textContent = "❚❚ Pause";
+    state.playing = setInterval(() => { if (state.year >= Y1) stopPlay(); else setYear(state.year + 1); }, 1400);
+  }
+  $("play").addEventListener("click", togglePlay);
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowLeft") { setYear(state.year - 1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { setYear(state.year + 1); e.preventDefault(); }
+    else if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  });
+  window.addEventListener("resize", () => renderChart());
+
+  // Optional deep link: #region=west_bengal&year=2020&z=13&lat=..&lon=..
+  const h = new URLSearchParams(location.hash.slice(1));
+  const startRegion = DATA.regions[h.get("region")] ? h.get("region") : (DATA.regions[DATA.start] ? DATA.start : Object.keys(DATA.regions)[0]);
+  const startYear = +h.get("year") || Y0;
+  state.year = Math.max(Y0, Math.min(Y1, startYear));
+  regionSel.value = startRegion;
+  setBase(state.year);
+  setRegion(startRegion);
+  if (h.get("lat") && h.get("lon")) map.setView([+h.get("lat"), +h.get("lon")], +h.get("z") || 14);
+})();
+</script>
+</body>
+</html>
